@@ -126,7 +126,6 @@
         const displayArea = document.getElementById("display-area");
         let allAppointments = [];
 
-        // Utility: Format name to Title Case
         function formatName(str) {
             if (!str) return "";
             return str.trim().toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
@@ -265,12 +264,22 @@
                 return;
             }
 
-            const res = await fetch(`${BASE_URL}/doctors`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(doctor)
-            });
-            if (res.ok) { alert("Doctor saved!"); showDoctors(); }
+            try {
+                const res = await fetch(`${BASE_URL}/doctors`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(doctor)
+                });
+
+                // SAFETY NET: Check for duplicate PMC crash
+                if (res.ok) {
+                    alert("Doctor saved!"); showDoctors();
+                } else {
+                    alert("Failed to save: A Doctor with this PMC Number might already exist!");
+                }
+            } catch (e) {
+                alert("Network error. Please check backend connection.");
+            }
         }
 
         // ==========================================
@@ -297,8 +306,20 @@
                         <div class="row g-3">
                             <div class="col-md-6"><label class="form-label small fw-bold">First Name</label><input id="p_fname" class="form-control capitalize-input"></div>
                             <div class="col-md-6"><label class="form-label small fw-bold">Last Name</label><input id="p_lname" class="form-control capitalize-input"></div>
-                            <div class="col-12"><label class="form-label small fw-bold">CNIC (12345-1234567-1)</label><input id="p_cnic" class="form-control" placeholder="00000-0000000-0"></div>
-                            <div class="col-md-6"><label class="form-label small fw-bold">Phone</label><input id="p_phone" class="form-control" placeholder="03XXXXXXXXX"></div>
+                            
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">CNIC (Exactly 13 Digits)</label>
+                                <input type="text" id="p_cnic" class="form-control" 
+                                       placeholder="e.g. 3520112345678" 
+                                       maxlength="13" 
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Phone (Exactly 11 Digits)</label>
+                                <input id="p_phone" class="form-control" placeholder="03XXXXXXXXX" 
+                                       maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            </div>
                             <div class="col-md-6"><label class="form-label small fw-bold">Blood Group</label><select id="p_blood" class="form-select"><option value="">Select...</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option></select></div>
                             <div class="col-12"><label class="form-label small fw-bold">Address</label><input id="p_address" class="form-control capitalize-input"></div>
                             <div class="col-12"><label class="form-label small fw-bold">Password</label><input type="password" id="p_pass" class="form-control"></div>
@@ -309,24 +330,41 @@
         }
 
         async function savePatient() {
+            const cnicVal = document.getElementById("p_cnic").value.trim();
+            const phoneVal = document.getElementById("p_phone").value.trim();
+
+            // STRICT VALIDATION: Block if not exactly the right length
+            if (cnicVal.length !== 13) { alert("Registration Failed: CNIC must be exactly 13 digits."); return; }
+            if (phoneVal.length !== 11) { alert("Registration Failed: Phone Number must be exactly 11 digits."); return; }
+
             const patient = {
                 firstName: formatName(document.getElementById("p_fname").value),
                 lastName: formatName(document.getElementById("p_lname").value),
-                cnic: document.getElementById("p_cnic").value.trim(),
-                phoneNumber: document.getElementById("p_phone").value.trim(),
+                cnic: cnicVal,
+                phoneNumber: phoneVal,
                 password: document.getElementById("p_pass").value,
                 bloodGroup: document.getElementById("p_blood").value,
                 address: formatName(document.getElementById("p_address").value)
             };
 
-            if (!patient.firstName || !patient.cnic) { alert("Name and CNIC are required."); return; }
+            if (!patient.firstName || !patient.password) { alert("Please fill out all required fields."); return; }
 
-            const res = await fetch(`${BASE_URL}/patients`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(patient)
-            });
-            if (res.ok) { alert("Patient Saved!"); showPatients(); }
+            try {
+                const res = await fetch(`${BASE_URL}/patients`, { // Usually registration goes to specific endpoint or /patients
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(patient)
+                });
+
+                // SAFETY NET: Check for duplicate CNIC or Phone crash
+                if (res.ok) {
+                    alert("Patient Saved!"); showPatients();
+                } else {
+                    alert("Registration Failed: A patient with this CNIC or Phone Number already exists!");
+                }
+            } catch (e) {
+                alert("Network error. Please check backend connection.");
+            }
         }
 
         // ==========================================
@@ -354,7 +392,7 @@
             let filtered = allAppointments;
             if (type === "today") {
                 const today = new Date().toISOString().split("T")[0];
-                filtered = allAppointments.filter(a => a.appointmentDate.startsWith(today));
+                filtered = allAppointments.filter(a => a.appointmentDate && a.appointmentDate.startsWith(today));
             }
             renderTable(filtered);
         }
@@ -362,8 +400,8 @@
         function renderTable(data) {
             let rows = data.map(a => `<tr>
                 <td>${a.id}</td>
-                <td class="fw-bold">${a.patient.firstName}</td>
-                <td>Dr. ${a.doctor.lastName}</td>
+                <td class="fw-bold">${a.patient ? a.patient.firstName : 'Unknown'}</td>
+                <td>Dr. ${a.doctor ? a.doctor.lastName : 'Unknown'}</td>
                 <td>${new Date(a.appointmentDate).toLocaleString()}</td>
                 <td><span class="badge bg-secondary">#${a.tokenNumber}</span></td>
                 <td><span class="badge ${a.status === 'SCHEDULED' ? 'bg-primary' : 'bg-success'}">${a.status}</span></td>
@@ -403,22 +441,39 @@
         }
 
         async function saveAppointment() {
+            let dateString = document.getElementById("a_date").value;
+
+            // FIX: Add ":00" to the end if seconds are missing, so Java LocalDateTime doesn't crash!
+            if (dateString.length === 16) {
+                dateString += ":00";
+            }
+
             const appt = {
                 patient: { id: parseInt(document.getElementById("a_pat").value) },
                 doctor: { id: parseInt(document.getElementById("a_doc").value) },
-                appointmentDate: document.getElementById("a_date").value,
+                appointmentDate: dateString,
                 tokenNumber: parseInt(document.getElementById("a_token").value),
                 reason: document.getElementById("a_reason").value,
                 status: "SCHEDULED"
             };
             if (!appt.appointmentDate || isNaN(appt.tokenNumber)) { alert("Date and Token are required."); return; }
 
-            const res = await fetch(`${BASE_URL}/appointments`, {
-                method: "POST",
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(appt)
-            });
-            if (res.ok) { alert("Booked Successfully!"); showAppointments(); }
+            try {
+                const res = await fetch(`${BASE_URL}/appointments`, {
+                    method: "POST",
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appt)
+                });
+
+                // SAFETY NET: Check for general scheduling errors
+                if (res.ok) {
+                    alert("Booked Successfully!"); showAppointments();
+                } else {
+                    alert("Scheduling Failed: Check your data format or server connection.");
+                }
+            } catch (e) {
+                alert("Network error. Please check backend connection.");
+            }
         }
     </script>
 </body>

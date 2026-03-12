@@ -26,6 +26,8 @@
                     <h5 class="mb-0 fw-bold">📅 Schedule Appointment</h5>
                 </div>
                 <div class="card-body">
+                    <div th:if="${errorMessage}" class="alert alert-danger fw-bold shadow-sm" th:text="${errorMessage}"></div>
+                    <div th:if="${successMessage}" class="alert alert-success fw-bold shadow-sm" th:text="${successMessage}"></div>
                     <form th:action="@{/portal/appointments/add}" method="post">
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Select Patient</label>
