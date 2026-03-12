@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><!DOCTYPE html>
+        <html xmlns:th="http://www.thymeleaf.org">
+        <head>
+        <meta charset="UTF-8">
+        <title>Manage Departments - HM Hospital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark mb-4 shadow">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1 fw-bold">HM Hospital Admin</span>
+        <div>
+            <a th:href="@{/portal/dashboard}" class="btn btn-light btn-sm me-2">Back to Dashboard</a>
+            <a th:href="@{/portal/logout}" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4">
+    <div class="row">
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow border-dark">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0 fw-bold">🏢 Add New Department</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/portal/departments/add}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Department Name</label>
+                            <input type="text" name="name" class="form-control text-capitalize" placeholder="e.g. Cardiology" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Description</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Brief description of the department's focus..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100 fw-bold">Create Department</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0 text-dark fw-bold">Hospital Departments</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Department Name</th>
+                                <th>Description</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="dept : ${departments}">
+                                <td th:text="${dept.id}" class="fw-bold">1</td>
+                                <td th:text="${dept.name}" class="fw-bold text-primary">Cardiology</td>
+                                <td th:text="${dept.description}">Heart and blood vessel diseases.</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(departments)}">
+                                <td colspan="3" class="text-center text-muted py-4">No departments found. Please add the first one!</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html></title>
+</head>
+<body>
+
+</body>
+</html>

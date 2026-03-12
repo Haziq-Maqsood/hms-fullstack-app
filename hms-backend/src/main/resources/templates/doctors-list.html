@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Doctors - HM Hospital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-success mb-4 shadow">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1 fw-bold">HM Hospital Admin</span>
+        <div>
+            <a th:href="@{/portal/dashboard}" class="btn btn-light btn-sm me-2">Back to Dashboard</a>
+            <a th:href="@{/portal/logout}" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4">
+    <div class="row">
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">➕ Onboard New Doctor</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/portal/doctors/add}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">First Name</label>
+                                <input type="text" name="firstName" class="form-control text-capitalize" placeholder="Ahmed" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Last Name</label>
+                                <input type="text" name="lastName" class="form-control text-capitalize" placeholder="Khan" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Specialization</label>
+                                <input type="text" name="specialization" class="form-control text-capitalize" placeholder="Cardiology" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">PMC Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-secondary fw-bold">PMC-</span>
+                                    <input type="text" name="pmcNumber" class="form-control" placeholder="12345"
+                                           pattern="[0-9]{5,8}" title="Please enter 5 to 8 digits" required>
+                                </div>
+                                <small class="text-muted" style="font-size: 0.7rem;">5-8 digits only</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Consultation Fee (Rs.)</label>
+                                <input type="number" name="consultationFee" class="form-control" placeholder="2000" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Department</label>
+                                <select name="departmentId" class="form-select" required>
+                                    <option value="">-- Select Department --</option>
+                                    <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-success w-100 fw-bold py-2">Save Doctor Profile</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0 text-success">Active Medical Staff</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered align-middle">
+                            <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Specialization</th>
+                                <th>PMC No.</th>
+                                <th>Fee</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="doc : ${doctors}">
+                                <td th:text="'Dr. ' + ${doc.firstName} + ' ' + ${doc.lastName}" class="fw-bold">Dr. Smith</td>
+
+                                <td th:text="${doc.department != null ? doc.department.name : 'Unassigned'}">Cardiology Dept</td>
+
+                                <td><span class="badge bg-info text-dark" th:text="${doc.specialization}">Cardio</span></td>
+                                <td th:text="${doc.pmcNumber}">PMC-12345</td>
+                                <td th:text="'Rs. ' + ${doc.consultationFee}">Rs. 2000.0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(doctors)}">
+                                <td colspan="5" class="text-center text-muted py-4">No doctors on staff yet. Add one using the form!</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
